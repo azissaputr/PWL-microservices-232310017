@@ -258,6 +258,25 @@ exports.patchBook = async (req, res) => {
 
     await book.update(req.body);
 
+    // Send data to Message Broker
+    await rabbitmq.sendToQueue("book_updated", {
+      event: "book.updated",
+      timestamp: new Date().toISOString(),
+      data: {
+        id: book.id,
+        tittle: book.title,
+        author: book.author,
+        rating: book.rating,
+        views: book.views,
+        is_free: book.is_free,
+        language: book.language,
+        sinopsis: book.sinopsis,
+        story: book.story,
+        image: book.image,
+      },
+    });
+    // End of Message Broker
+
     res.json({
       success: true,
       message: "Book updated successfully",
@@ -294,6 +313,18 @@ exports.deleteBook = async (req, res) => {
         message: "Book not found",
       });
     }
+
+    // Send data to Message Broker
+    await rabbitmq.sendToQueue("book_deleted", {
+      event: "book.deleted",
+      timestamp: new Date().toISOString(),
+      data: {
+        id: book.id,
+        title: book.title,
+        author: book.author,
+      },
+    });
+    // End of Message Broker
 
     await book.destroy();
 

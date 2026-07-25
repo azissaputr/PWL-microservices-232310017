@@ -8,12 +8,16 @@ admin:
 apiEndpoints: 
   books: 
     host: '*' 
-    paths: '/api/books/*' 
+    paths: 
+      - '/api/books'
+      - '/api/books/*' 
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] 
  
   users: 
     host: '*' 
-    paths: '/api/users/*' 
+    paths: 
+      - '/api/users'
+      - '/api/users/*' 
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] 
  
   health: 

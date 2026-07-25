@@ -1,6 +1,8 @@
 require("dotenv").config();
 const express = require("express");
 
+const rabbitmq = require("./config/rabbitmq");
+
 const app = express();
 
 app.use(express.json());
@@ -30,8 +32,23 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, async () => {
   console.log(`User service is running on http://localhost:${PORT}`);
+  try {
+    await rabbitmq.connect();
+    await rabbitmq.consumeFromQueue("book_created", (message) => {
+      console.log("📚 [Consumer] Event book.created diterima:", message);
+    });
+    await rabbitmq.consumeFromQueue("book_updated", (message) => {
+      console.log("📝 [Consumer] Event book.updated diterima:", message);
+    });
+    await rabbitmq.consumeFromQueue("book_deleted", (message) => {
+      console.log("🗑️ [Consumer] Event book.deleted diterima:", message);
+    });
+    console.log("✓ RabbitMQ Consumer aktif - listening for book events");
+  } catch (err) {
+    console.error("❌ Gagal menjalankan RabbitMQ Consumer:", err.message);
+  }
 });
 
 connectDB();
